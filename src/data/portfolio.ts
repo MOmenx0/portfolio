@@ -31,7 +31,7 @@ export const content: PortfolioContent = {
     email: 'ahmedmomeniti@gmail.com',
     linkedin: 'https://www.linkedin.com/in/ahmed-momen-42722025b',
     github: 'https://github.com/MOmenx0',
-    siteUrl: '',
+    siteUrl: 'https://momenx0.github.io/portfolio/',
   },
 
   domains: [
