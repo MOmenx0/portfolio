@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { content } from '../../data/portfolio';
 import { useGsap } from '../../lib/useGsap';
-import { gsap, prefersReducedMotion, revealChildren } from '../../lib/motion';
+import { gsap, ScrollTrigger, prefersReducedMotion, revealChildren } from '../../lib/motion';
 import './Identity.css';
 
 const STATEMENT =
@@ -9,8 +9,8 @@ const STATEMENT =
 
 /** Only CV-verified figures. */
 const FACTS = [
-  { value: '4+', label: 'Years building production platforms' },
-  { value: '4', label: 'Saudi public-sector platforms' },
+  { value: '5', label: 'Years building production platforms' },
+  { value: '9', label: 'Saudi projects delivered' },
   { value: '.NET 10', label: 'Back ends up to the latest .NET' },
   { value: '50', label: 'Trainees taught .NET full stack' },
 ];
@@ -20,6 +20,37 @@ export function Identity() {
 
   useGsap(root, (_ctx, el) => {
     revealChildren(el);
+    // Count the numbers up when the facts arrive, then keep them shining.
+    el.querySelectorAll<HTMLElement>('.fact').forEach((fact) => {
+      const dd = fact.querySelector<HTMLElement>('dd');
+      if (!dd) return;
+      const final = dd.dataset.value ?? dd.textContent ?? '';
+      dd.textContent = final;
+      const m = final.match(/^()(\d+)(\+?)$/);
+      const done = () => fact.classList.add('is-counted');
+      if (!m || prefersReducedMotion()) {
+        ScrollTrigger.create({ trigger: fact, start: 'top 90%', once: true, onEnter: done });
+        return;
+      }
+      const [, pre, num, post] = m;
+      const target = Number(num);
+      const obj = { v: 0 };
+      dd.textContent = `${pre}0${post}`;
+      gsap.to(obj, {
+        v: target,
+        duration: 1.6,
+        ease: 'power3.out',
+        snap: { v: 1 },
+        onUpdate: () => {
+          dd.textContent = `${pre}${Math.round(obj.v)}${post}`;
+        },
+        onComplete: () => {
+          dd.textContent = final;
+          done();
+        },
+        scrollTrigger: { trigger: fact, start: 'top 90%', once: true },
+      });
+    });
     const words = el.querySelectorAll('.identity__statement .w');
     if (prefersReducedMotion()) {
       gsap.set(words, { opacity: 1 });
@@ -77,9 +108,11 @@ export function Identity() {
         </p>
         <dl className="identity__facts">
           {FACTS.map((f, i) => (
-            <div className="fact" key={f.label} data-reveal data-reveal-delay={i * 0.08}>
+            <div className="fact" key={f.label} style={{ ['--fi' as string]: i }} data-reveal data-reveal-delay={i * 0.08}>
               <dt className="mono">{f.label}</dt>
-              <dd className="metal">{f.value}</dd>
+              <dd className={f.value.length > 4 ? 'metal is-long' : 'metal'} data-value={f.value}>
+                {f.value}
+              </dd>
             </div>
           ))}
         </dl>

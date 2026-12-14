@@ -165,7 +165,7 @@ export function Projects() {
         <div className="work__track">
           <div className="work__intro">
             <p className="eyebrow mono">
-              <b>02</b> Selected work
+              <b>02</b> Selected work · Highlights
             </p>
             <h2 id="work-title" className="work__title">
               Systems
@@ -173,8 +173,8 @@ export function Projects() {
               <span className="serif">in production.</span>
             </h2>
             <p className="work__lead">
-              {pad(projects.length)} platforms across government, AI, FinTech, healthcare and SaaS — each one engineered end to end.
-              Open any project for its architecture, my contribution and the challenges behind it.
+              Highlights, not the full list: {pad(projects.length)} of my strongest platforms across government, AI, FinTech,
+              healthcare and SaaS. Open any project for its architecture, my contribution and the challenges behind it.
             </p>
             <p className="work__hint mono" aria-hidden="true">
               Scroll to travel <span>→</span>

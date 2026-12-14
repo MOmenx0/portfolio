@@ -194,3 +194,92 @@
     font-size: 20px;
   }
 }
+
+/* ── Facts: live shine ───────────────────────────────────────────── */
+.fact {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Diagonal light that sweeps across each cell, one after another. */
+.fact::before {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(94, 236, 255, 0.10) 40%, rgba(255, 255, 255, 0.16) 50%, rgba(94, 236, 255, 0.10) 60%, transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: -1;
+  animation: fact-sweep 5.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  animation-delay: calc(var(--fi, 0) * 0.65s + 1s);
+}
+
+/* Bottom line that glows as light runs along it. */
+.fact::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ion), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: fact-line 3.6s linear infinite;
+  animation-delay: calc(var(--fi, 0) * 0.45s);
+  opacity: 0.9;
+}
+
+/* Metallic numbers: the highlight travels through the gradient. */
+.fact dd.metal {
+  background-size: 260% 100%;
+  animation: metal-shine 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--fi, 0) * 0.5s);
+  filter: drop-shadow(0 0 18px rgba(94, 236, 255, 0.12));
+}
+
+.fact dt {
+  transition: color 0.4s;
+}
+
+.fact.is-counted dt {
+  animation: fact-label 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--fi, 0) * 0.5s);
+}
+
+@keyframes fact-sweep {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+@keyframes fact-line {
+  0% { background-position: -40% 0; }
+  100% { background-position: 140% 0; }
+}
+
+@keyframes metal-shine {
+  0% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
+}
+
+@keyframes fact-label {
+  0%, 100% { color: var(--muted); }
+  50% { color: var(--ion); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fact::before { animation-duration: 12s; }
+  .fact::after { animation-duration: 9s; }
+  .fact dd.metal, .fact.is-counted dt { animation-duration: 9s; }
+}
+
+.fact dd {
+  white-space: nowrap;
+}
+
+.fact dd.is-long {
+  font-size: min(clamp(40px, 4.4vw, 72px), 8.6vw);
+}
