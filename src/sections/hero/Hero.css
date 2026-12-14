@@ -372,6 +372,11 @@
     grid-template-columns: 1fr;
   }
 
+  /* Make room for the floating labels. */
+  .hero__meta--right {
+    display: none;
+  }
+
   .hero__scroll {
     left: auto;
     right: var(--pad);
