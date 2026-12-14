@@ -16,7 +16,12 @@ export function Institutions() {
 
   useGsap(root, (_ctx, el) => {
     revealChildren(el);
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) {
+      // Slow drift only, no zooming.
+      gsap.to('.orbit__spin', { rotate: 360, duration: 240, ease: 'none', repeat: -1 });
+      gsap.to('.orbit__node-inner', { rotate: -360, duration: 240, ease: 'none', repeat: -1 });
+      return;
+    }
     gsap.from('.orbit__ring', {
       scale: 0.6,
       opacity: 0,
@@ -48,7 +53,7 @@ export function Institutions() {
           <p className="eyebrow mono" data-reveal>
             <b>03</b> Government &amp; enterprise
           </p>
-          <h2 id="inst-title" className="inst__title" data-reveal>
+          <h2 id="inst-title" className="inst__title">
             Built for
             <br />
             <span className="serif">public institutions.</span>

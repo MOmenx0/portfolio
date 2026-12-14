@@ -41,7 +41,7 @@ export function Experience() {
         <p className="eyebrow mono" data-reveal>
           <b>06</b> Experience &amp; impact
         </p>
-        <h2 id="xp-title" className="xp__title" data-reveal>
+        <h2 id="xp-title" className="xp__title">
           Track
           <br />
           record<span className="serif">.</span>

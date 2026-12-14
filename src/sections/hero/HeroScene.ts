@@ -85,6 +85,8 @@ export class HeroScene {
   private pointerActive = false;
   private scrollProgress = 0;
   private tmp = new THREE.Vector3();
+  private autoGlow = false;
+  private speed = 1;
   private offsetX = 0;
   private offsetY = 0;
 
@@ -308,7 +310,9 @@ export class HeroScene {
     const w = this.system.matrixWorld;
     for (let i = 0; i < this.nodePositions.length; i++) {
       let target = 0;
-      if (this.pointerActive) {
+      // Without a pointer (phones, idle desktop) a slow scanning point lights
+      // nodes as it passes, so the system never sits still.
+      if (this.pointerActive || this.autoGlow) {
         this.tmp.copy(this.nodePositions[i]).applyMatrix4(w).project(this.camera);
         const dx = this.tmp.x - this.pointer.x;
         const dy = (this.tmp.y - this.pointer.y) * 0.7;
@@ -319,7 +323,7 @@ export class HeroScene {
     }
     attr.needsUpdate = true;
     // Edges brighten a little when the pointer is active.
-    const targetOpacity = this.pointerActive ? 0.24 : 0.16;
+    const targetOpacity = this.pointerActive ? 0.26 : 0.2;
     this.edgeMat.opacity += (targetOpacity - this.edgeMat.opacity) * 0.05;
   }
 
@@ -344,10 +348,11 @@ export class HeroScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // Pull the camera back on narrow screens so the whole system fits.
-    this.camera.position.z = w < h ? 15.5 : w < 1100 ? 12.5 : 11;
+    this.camera.position.z = w < h ? 13.2 : w < 1100 ? 12 : 11;
     // On wide screens, shift the system to the right so it frames the headline.
+    // On phones, lift it into the open space above the headline.
     this.offsetX = w >= 1100 ? 2.6 : 0;
-    this.offsetY = w < h ? 1.6 : 0.3;
+    this.offsetY = w < h ? 2.6 : 0.3;
     this.camera.updateProjectionMatrix();
     if (!this.running) this.render(0);
   }
@@ -355,9 +360,14 @@ export class HeroScene {
   private render(dt: number): void {
     const t = this.elapsed;
     this.uniforms.uTime.value = t;
-    this.pointer.lerp(this.pointerTarget, 0.06);
+    // Idle wander: when nobody is steering, the target drifts on its own.
+    if (!this.pointerActive) {
+      this.pointerTarget.set(Math.sin(t * 0.37) * 0.55, Math.sin(t * 0.23 + 1.2) * 0.35);
+    }
+    this.autoGlow = !this.pointerActive;
+    this.pointer.lerp(this.pointerTarget, this.pointerActive ? 0.06 : 0.02);
 
-    this.system.rotation.y = t * 0.06 + this.pointer.x * 0.35;
+    this.system.rotation.y = t * 0.14 + this.pointer.x * 0.35;
     this.system.rotation.x = 0.12 - this.pointer.y * 0.18;
     this.core.rotation.x = t * 0.3;
     this.core.rotation.y = t * 0.45;
@@ -381,17 +391,15 @@ export class HeroScene {
     const now = performance.now();
     const dt = Math.min((now - this.last) / 1000, 0.05);
     this.last = now;
-    this.elapsed += dt;
-    this.render(dt);
+    this.elapsed += dt * this.speed;
+    this.render(dt * this.speed);
     this.frame = requestAnimationFrame(this.loop);
   };
 
   start(): void {
     if (this.running || this.disposed) return;
-    if (this.opts.reducedMotion) {
-      this.render(0);
-      return;
-    }
+    // Reduced motion keeps the scene alive, only much slower.
+    this.speed = this.opts.reducedMotion ? 0.35 : 1;
     this.running = true;
     this.last = performance.now();
     this.frame = requestAnimationFrame(this.loop);

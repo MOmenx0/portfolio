@@ -12,7 +12,16 @@ export function Contact() {
   const [copied, setCopied] = useState(false);
 
   useGsap(root, (_ctx, el) => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) {
+      gsap.from('.contact__title, .contact [data-c]', {
+        opacity: 0,
+        duration: 1.2,
+        ease: 'power1.out',
+        stagger: 0.1,
+        scrollTrigger: { trigger: el, start: 'top 70%', once: true },
+      });
+      return;
+    }
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 60%', once: true } });
     tl.from('.contact__title .split-char', { yPercent: 120, duration: 1.3, ease: 'expo.out', stagger: 0.018 })
       .from('.contact [data-c]', { opacity: 0, y: 30, duration: 1, ease: 'expo.out', stagger: 0.08 }, 0.5);

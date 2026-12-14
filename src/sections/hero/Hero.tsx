@@ -2,9 +2,21 @@ import { useEffect, useRef } from 'react';
 import { content } from '../../data/portfolio';
 import { SplitText } from '../../components/SplitText';
 import { Magnetic } from '../../components/Magnetic';
-import { gsap, ScrollTrigger, prefersReducedMotion, hasFinePointer, scrollToId } from '../../lib/motion';
+import { gsap, ScrollTrigger, prefersReducedMotion, hasFinePointer, scrollToId, motionMode } from '../../lib/motion';
 import type { HeroScene } from './HeroScene';
 import './Hero.css';
+
+/**
+ * Floating technical labels around the system. They name tools from the CV only.
+ * x/y place them on desktop; mx/my on phones (omit mx to hide one on phones).
+ */
+const CHIPS: { t: string; x: string; y: string; mx?: string; my?: string; depth: number; tone: string }[] = [
+  { t: 'GET /api/exams → 200', x: '36%', y: '19%', depth: 0.6, tone: 'volt' },
+  { t: '.NET 10 · Web API', x: '58%', y: '13%', mx: '46%', my: '10.5%', depth: 1, tone: 'ion' },
+  { t: 'Angular 20 · Signals', x: '77%', y: '23%', mx: '0%', my: '15.5%', depth: 1.4, tone: 'rose' },
+  { t: 'RabbitMQ ▸ publish', x: '66%', y: '37%', mx: '40%', my: '20.5%', depth: 0.8, tone: 'amber' },
+  { t: 'Keycloak · OAuth2', x: '86%', y: '41%', depth: 1.2, tone: 'ion' },
+];
 
 export function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -17,7 +29,7 @@ export function Hero({ ready }: { ready: boolean }) {
     let disposed = false;
     const el = root.current!;
     const reduced = prefersReducedMotion();
-    const lowPower = window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4;
+    const lowPower = motionMode() !== 'full' || (navigator.hardwareConcurrency ?? 8) <= 4;
     let io: IntersectionObserver | undefined;
     let st: ScrollTrigger | undefined;
 
@@ -28,6 +40,9 @@ export function Hero({ ready }: { ready: boolean }) {
       sceneRef.current?.setPointer(nx, ny);
       el.style.setProperty('--mx', `${e.clientX - r.left}px`);
       el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      // Floating labels drift against the pointer (depth set per chip in CSS).
+      el.style.setProperty('--px', nx.toFixed(3));
+      el.style.setProperty('--py', ny.toFixed(3));
     };
     const onLeave = () => sceneRef.current?.clearPointer();
     const onResize = () => sceneRef.current?.resize();
@@ -57,9 +72,11 @@ export function Hero({ ready }: { ready: boolean }) {
       })
       .catch(() => el.classList.add('no-webgl'));
 
-    if (hasFinePointer()) {
+    // Mouse on desktop; on touch screens a finger drag steers the system too.
+    if (hasFinePointer() || !reduced) {
       el.addEventListener('pointermove', onMove);
       el.addEventListener('pointerleave', onLeave);
+      el.addEventListener('pointerup', onLeave);
     }
     window.addEventListener('resize', onResize);
     return () => {
@@ -68,6 +85,7 @@ export function Hero({ ready }: { ready: boolean }) {
       st?.kill();
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      el.removeEventListener('pointerup', onLeave);
       window.removeEventListener('resize', onResize);
       sceneRef.current?.dispose();
       sceneRef.current = null;
@@ -79,13 +97,23 @@ export function Hero({ ready }: { ready: boolean }) {
     if (!ready) return;
     const el = root.current!;
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion()) {
-        gsap.set('.hero [data-in]', { opacity: 1, y: 0 });
+      const mode = motionMode();
+      const live = () => el.classList.add('is-live');
+
+      if (mode === 'reduced') {
+        // Fades only: the page still arrives, without anything sliding.
         gsap.set('.hero__title .split-char', { yPercent: 0 });
+        gsap
+          .timeline({ defaults: { ease: 'power1.out' }, onComplete: live })
+          .fromTo('.hero__canvas, .hero__aurora', { opacity: 0 }, { opacity: 1, duration: 1.6 }, 0)
+          .fromTo('.hero__title', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 0.1)
+          .fromTo('.hero [data-in], .hero__chip', { opacity: 0, y: 0 }, { opacity: 1, duration: 1, stagger: 0.08 }, 0.4);
         return;
       }
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-      tl.fromTo('.hero__canvas', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 2.4 }, 0)
+
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: live });
+      tl.fromTo('.hero__aurora', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 2.6 }, 0)
+        .fromTo('.hero__canvas', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 2.4 }, 0)
         .fromTo(
           '.hero__title .split-char',
           { yPercent: 120, rotate: 6 },
@@ -93,12 +121,34 @@ export function Hero({ ready }: { ready: boolean }) {
           0.15,
         )
         .fromTo('.hero [data-in]', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.08 }, 0.7)
-        .fromTo('.hero__frame i', { scale: 0 }, { scale: 1, duration: 1, stagger: 0.05 }, 0.5);
+        .fromTo(
+          '.hero__chip',
+          { opacity: 0, scale: 0.6, y: 30 },
+          { opacity: 1, scale: 1, y: 0, duration: 1.3, stagger: 0.12, ease: 'back.out(1.6)' },
+          0.9,
+        )
+        .fromTo('.hero__frame i', { scale: 0 }, { scale: 1, duration: 1, stagger: 0.05 }, 0.5)
+        // Start the light wave on the outline line while the rest settles.
+        .call(live, [], 1.6);
 
-      // Scroll-out: headline drifts and fades as the system moves forward
+      // Scroll-out: headline drifts and fades as the system moves forward,
+      // and the floating labels rise at different speeds (depth on scroll).
       gsap.to('.hero__content', {
         yPercent: -18,
         opacity: 0,
+        ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      gsap.utils.toArray<HTMLElement>('.hero__chip-pos', el).forEach((chip) => {
+        const d = Number(chip.dataset.depth ?? 1);
+        gsap.to(chip, {
+          yPercent: -220 * d,
+          ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+        });
+      });
+      gsap.to('.hero__aurora', {
+        yPercent: 18,
         ease: 'none',
         scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
       });
@@ -109,10 +159,39 @@ export function Hero({ ready }: { ready: boolean }) {
   return (
     <section className="hero" id="top" ref={root} aria-labelledby="hero-title">
       <div className="hero__canvas-wrap" aria-hidden="true">
+        <div className="hero__aurora">
+          <i data-ambient /><i data-ambient /><i data-ambient />
+        </div>
         <canvas className="hero__canvas" ref={canvas} />
         <div className="hero__fallback" />
         <div className="hero__spot" />
         <div className="hero__vignette" />
+      </div>
+
+      <div className="hero__chips" aria-hidden="true">
+        {CHIPS.map((c) => (
+          <div
+            key={c.t}
+            className={`hero__chip-pos ${c.mx ? '' : 'hero__chip-pos--wide'}`}
+            data-depth={c.depth}
+            style={{
+              ['--x' as string]: c.x,
+              ['--y' as string]: c.y,
+              ['--mx-pos' as string]: c.mx ?? c.x,
+              ['--my-pos' as string]: c.my ?? c.y,
+              ['--d' as string]: c.depth,
+              // Chips near the right edge hang to the left of their point.
+              ['--anchor' as string]: parseFloat(c.x) >= 70 ? 1 : 0,
+            }}
+          >
+            <span className="hero__chip-par">
+              <span className={`hero__chip mono hero__chip--${c.tone}`} data-ambient>
+                <i />
+                {c.t}
+              </span>
+            </span>
+          </div>
+        ))}
       </div>
 
       <div className="hero__frame" aria-hidden="true">

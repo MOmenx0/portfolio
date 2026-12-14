@@ -15,6 +15,18 @@ export const hasFinePointer = (): boolean =>
 
 export const isDesktop = (): boolean => typeof window !== 'undefined' && window.innerWidth >= 1024;
 
+/**
+ * How much motion to play.
+ * - full: desktop with a mouse, every effect.
+ * - lite: phones and tablets, lighter versions of the same effects (never none).
+ * - reduced: the visitor asked for less motion, so only fades and slow ambient light remain.
+ */
+export type MotionMode = 'full' | 'lite' | 'reduced';
+export function motionMode(): MotionMode {
+  if (prefersReducedMotion()) return 'reduced';
+  return hasFinePointer() && window.innerWidth >= 1024 ? 'full' : 'lite';
+}
+
 let lenis: Lenis | null = null;
 
 /** Starts Lenis smooth scrolling and drives ScrollTrigger from it. */
@@ -45,8 +57,13 @@ export function scrollToId(id: string): void {
 /** Animates every [data-reveal] element inside `root` as it enters the viewport. */
 export function revealChildren(root: HTMLElement): void {
   const items = root.querySelectorAll<HTMLElement>('[data-reveal]');
+  if (!items.length) return;
   if (prefersReducedMotion()) {
-    gsap.set(items, { opacity: 1, y: 0 });
+    // Fade only: no movement, but the section still visibly arrives.
+    gsap.set(items, { y: 0 });
+    items.forEach((el) =>
+      gsap.to(el, { opacity: 1, duration: 0.9, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }),
+    );
     return;
   }
   items.forEach((el) => {

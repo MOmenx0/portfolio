@@ -20,13 +20,16 @@ export function SplitText({ lines, as = 'h2', className, id, chars = true }: Spl
   return createElement(
     as,
     { className, id, 'aria-label': label },
-    lines.map((line, li) => (
+    lines.map((line, li) => {
+      // Running character index within the line, exposed as --ci for CSS waves.
+      let n = 0;
+      return (
       <span className="split-line" aria-hidden="true" key={li}>
         {line.split(' ').map((word, wi, arr) => (
           <span className="split-word" key={wi}>
             {chars
               ? Array.from(word).map((ch, ci) => (
-                  <span className="split-char" key={ci}>
+                  <span className="split-char" key={ci} style={{ ['--ci' as string]: n++ }}>
                     {ch}
                   </span>
                 ))
@@ -35,6 +38,7 @@ export function SplitText({ lines, as = 'h2', className, id, chars = true }: Spl
           </span>
         ))}
       </span>
-    )),
+      );
+    }),
   );
 }

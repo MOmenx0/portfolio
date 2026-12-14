@@ -93,7 +93,7 @@ export function Stack() {
         <p className="eyebrow mono" data-reveal>
           <b>04</b> Technical expertise
         </p>
-        <h2 id="stack-title" className="stack__title" data-reveal>
+        <h2 id="stack-title" className="stack__title">
           An engineering
           <br />
           <span className="serif">ecosystem,</span> not a list.

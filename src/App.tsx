@@ -11,6 +11,7 @@ import { Process } from './sections/process/Process';
 import { Experience } from './sections/experience/Experience';
 import { Contact } from './sections/contact/Contact';
 import { ScrollTrigger, startSmoothScroll } from './lib/motion';
+import { initSectionMotion } from './lib/sectionMotion';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -27,6 +28,14 @@ export default function App() {
     document.fonts?.ready.then(refresh);
     return () => window.removeEventListener('load', refresh);
   }, []);
+
+  // Section entrances run once the sections have set up their own triggers.
+  useEffect(() => {
+    if (!ready) return;
+    const cleanup = initSectionMotion();
+    ScrollTrigger.refresh();
+    return cleanup;
+  }, [ready]);
 
   return (
     <>

@@ -45,23 +45,77 @@ export function Projects() {
         gsap.fromTo(panel.querySelector('.panel__name'), { xPercent: 30, opacity: 0.1 }, { xPercent: 0, opacity: 1, ease: 'none', scrollTrigger: st });
         gsap.fromTo(panel.querySelectorAll('.mock__layer--front'), { y: 120 }, { y: 0, ease: 'none', scrollTrigger: st });
         gsap.fromTo(panel.querySelector('.panel__index'), { xPercent: -40 }, { xPercent: 40, ease: 'none', scrollTrigger: { ...st, end: 'right left' } });
+        // The stack list builds up as each panel slides in.
+        gsap.from(panel.querySelectorAll('.panel__stack li'), {
+          opacity: 0,
+          y: 16,
+          duration: 0.7,
+          ease: 'back.out(2)',
+          stagger: 0.06,
+          scrollTrigger: { trigger: panel, containerAnimation: tween, start: 'left 65%', once: true },
+        });
       });
     });
 
-    mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
-      if (prefersReducedMotion()) return;
+    // Phones and tablets: every project gets its own staged entrance.
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
       panels.forEach((panel) => {
-        gsap.from(panel.querySelectorAll('.panel__info > *'), {
-          opacity: 0,
-          y: 30,
-          duration: 1,
-          ease: 'expo.out',
-          stagger: 0.06,
-          scrollTrigger: { trigger: panel, start: 'top 80%', once: true },
-        });
-        gsap.fromTo(panel.querySelector('.mock'), { y: 60, rotateX: 14 }, { y: 0, rotateX: 0, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 30%', scrub: true } });
+        const mock = panel.querySelector('.mock');
+        // The interface opens like a shutter while it rises into place.
+        gsap.fromTo(
+          mock,
+          { clipPath: 'inset(18% 14% 30% 14%)', y: 70, rotateX: 18, scale: 0.92 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            rotateX: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: panel, start: 'top 95%', end: 'top 25%', scrub: 0.5 },
+          },
+        );
+        gsap.fromTo(
+          panel.querySelectorAll('.mock__layer--front'),
+          { y: 90, x: 30 },
+          { y: 0, x: 0, ease: 'none', scrollTrigger: { trigger: panel, start: 'top 90%', end: 'top 20%', scrub: 0.5 } },
+        );
+        gsap.fromTo(
+          panel.querySelector('.panel__index'),
+          { yPercent: 30 },
+          { yPercent: -40, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } },
+        );
+        const tl = gsap.timeline({ scrollTrigger: { trigger: panel.querySelector('.panel__info'), start: 'top 85%', once: true } });
+        // Skip steps whose elements a project doesn't have (no impact list, say).
+        const step = (sel: string, vars: gsap.TweenVars, at: number) => {
+          const t = panel.querySelectorAll(sel);
+          if (t.length) tl.from(t, vars, at);
+        };
+        step('.panel__cat', { opacity: 0, x: -24, duration: 0.8, ease: 'expo.out' }, 0);
+        step('.panel__name', { yPercent: 60, opacity: 0, clipPath: 'inset(0 0 100% 0)', duration: 1.2, ease: 'expo.out' }, 0.08);
+        step('.panel__context, .panel__summary', { opacity: 0, y: 24, duration: 1, ease: 'expo.out', stagger: 0.08 }, 0.2);
+        step('.panel__impact li', { opacity: 0, x: -20, duration: 0.8, ease: 'expo.out', stagger: 0.07 }, 0.35);
+        step('.panel__stack li', { opacity: 0, y: 14, scale: 0.9, duration: 0.6, ease: 'back.out(2)', stagger: 0.05 }, 0.45);
+        step('.panel__open', { opacity: 0, y: 16, duration: 0.8, ease: 'expo.out' }, 0.6);
       });
     });
+
+    // Reduced motion: no travel, but each project still fades in.
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      panels.forEach((panel) => {
+        gsap.fromTo(
+          panel.querySelectorAll('.panel__info, .panel__stage'),
+          { opacity: 0 },
+          { opacity: 1, duration: 1.2, ease: 'power1.out', stagger: 0.15, scrollTrigger: { trigger: panel, start: 'top 85%', once: true } },
+        );
+      });
+    });
+
+    // Ambient life inside the mockups, only while a panel is on screen.
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle('is-live', e.isIntersecting)),
+      { threshold: 0.15 },
+    );
+    panels.forEach((p) => io.observe(p));
 
     // Pointer tilt on the mockups (desktop only)
     const cleanups: (() => void)[] = [];
@@ -92,6 +146,7 @@ export function Projects() {
     }
 
     return () => {
+      io.disconnect();
       cleanups.forEach((c) => c());
       mm.revert();
     };

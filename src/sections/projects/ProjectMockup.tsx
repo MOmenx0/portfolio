@@ -22,8 +22,8 @@ export function ProjectMockup({ project, index }: { project: Project; index: num
           <span className="mono">architecture.map</span>
         </div>
         <div className="mock__stack">
-          {project.architecture.slice(0, 4).map((l) => (
-            <div className="mock__tier" key={l.label}>
+          {project.architecture.slice(0, 4).map((l, ti) => (
+            <div className="mock__tier" key={l.label} style={{ ['--ti' as string]: ti }}>
               <span className="mono">{l.label}</span>
               <div>
                 {l.items.slice(0, 3).map((it) => (
@@ -49,7 +49,7 @@ export function ProjectMockup({ project, index }: { project: Project; index: num
               <aside className="mock__side">
                 <span className="mock__logo">{project.name.slice(0, 2).toUpperCase()}</span>
                 {modules.map((m, i) => (
-                  <span key={m} className={`mock__nav ${i === 0 ? 'is-on' : ''}`}>
+                  <span key={m} className={`mock__nav ${i === 0 ? 'is-on' : ''}`} style={{ ['--ni' as string]: i }}>
                     <em />
                     {m}
                   </span>
@@ -69,6 +69,8 @@ export function ProjectMockup({ project, index }: { project: Project; index: num
                         stroke="var(--a)"
                         strokeWidth="1.6"
                         vectorEffect="non-scaling-stroke"
+                        pathLength={1}
+                        className="mock__line"
                       />
                     </svg>
                   </div>
@@ -77,7 +79,7 @@ export function ProjectMockup({ project, index }: { project: Project; index: num
                 </div>
                 <div className="mock__rows">
                   {[0, 1, 2, 3].map((r) => (
-                    <div className="mock__row" key={r}>
+                    <div className="mock__row" key={r} style={{ ['--ri' as string]: r }}>
                       <span /><span /><span />
                     </div>
                   ))}
@@ -100,11 +102,12 @@ export function ProjectMockup({ project, index }: { project: Project; index: num
             </div>
             <pre className="mock__code">
               {project.stack.slice(0, 6).map((s, i) => (
-                <span key={s}>
+                <span key={s} style={{ ['--li' as string]: i }}>
                   <em>{String(i + 1).padStart(2, '0')}</em> {s}
                   {'\n'}
                 </span>
               ))}
+              <b className="mock__caret" />
             </pre>
           </>
         )}
