@@ -1,0 +1,39 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #030405;
+  display: grid;
+  place-items: center;
+  clip-path: inset(0 0 0% 0);
+}
+
+.loader__inner {
+  width: min(440px, 80vw);
+  display: grid;
+  gap: 14px;
+}
+
+.loader__row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text);
+}
+
+.loader__row--dim {
+  color: var(--dim);
+}
+
+.loader__bar {
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.loader__bar i {
+  display: block;
+  height: 100%;
+  background: var(--ion);
+  transform: scaleX(0);
+  transform-origin: left;
+}
