@@ -110,7 +110,7 @@ export function Identity() {
           {FACTS.map((f, i) => (
             <div className="fact" key={f.label} style={{ ['--fi' as string]: i }} data-reveal data-reveal-delay={i * 0.08}>
               <dt className="mono">{f.label}</dt>
-              <dd className={f.value.length > 4 ? 'metal is-long' : 'metal'} data-value={f.value}>
+              <dd className={f.value.length > 4 ? 'metal is-long' : 'metal'} data-value={f.value} aria-label={f.value}>
                 {f.value}
               </dd>
             </div>

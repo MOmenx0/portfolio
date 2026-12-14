@@ -126,6 +126,14 @@ export interface PortfolioContent {
     hub: { label: string; name: string };
     items: Collaboration[];
   };
+  /** Saudi Arabia band shown after the projects. */
+  saudi: {
+    count: string;
+    title: string;
+    lead: string;
+    /** Path under /public to the national emblem, used with permission. Empty hides it. */
+    emblem: string;
+  };
   skills: SkillGroup[];
   process: ProcessStep[];
   experience: ExperienceItem[];

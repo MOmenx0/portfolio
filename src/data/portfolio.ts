@@ -195,6 +195,27 @@ export const content: PortfolioContent = {
       links: [],
     },
     {
+      id: 'jordan-tawjihi',
+      name: 'General Secondary Exams Platform',
+      category: 'Education · Government Platform',
+      context: 'General Secondary (Tawjihi) education, Jordan',
+      role: 'Full-Stack Engineer',
+      accent: '#7CC4FF',
+      summary: 'A platform for Jordan’s General Secondary (Tawjihi) stage, built full stack on .NET 6 and Angular with Clean Architecture.',
+      problem: '',
+      contribution: ['Worked across the full stack, from the .NET 6 backend to the Angular frontend, following Clean Architecture.'],
+      challenges: [],
+      stack: ['.NET 6', 'Angular', 'Clean Architecture'],
+      architecture: [
+        { label: 'Client', items: ['Angular'] },
+        { label: 'Backend', items: ['.NET 6'] },
+        { label: 'Design', items: ['Clean Architecture'] },
+      ],
+      impact: [],
+      images: [],
+      links: [],
+    },
+    {
       id: 'drakson',
       name: 'Drakson',
       category: 'Mobility · Provider Dashboard',
@@ -380,6 +401,14 @@ export const content: PortfolioContent = {
         logo: '',
       },
     ],
+  },
+
+  saudi: {
+    count: '9',
+    title: 'Saudi projects',
+    lead:
+      'Platforms for the Ministry of Industry, the Ministry of Energy, the Ministry of Tourism and Saudi education and business clients, delivered through Logicteca Solutions. The projects above are highlights, not the full list.',
+    emblem: '',
   },
 
   skills: [

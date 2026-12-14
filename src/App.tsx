@@ -6,6 +6,7 @@ import { Hero } from './sections/hero/Hero';
 import { Identity } from './sections/identity/Identity';
 import { Projects } from './sections/projects/Projects';
 import { Institutions } from './sections/institutions/Institutions';
+import { Saudi } from './sections/saudi/Saudi';
 import { Stack } from './sections/stack/Stack';
 import { Process } from './sections/process/Process';
 import { Experience } from './sections/experience/Experience';
@@ -49,6 +50,7 @@ export default function App() {
         <Hero ready={ready} />
         <Identity />
         <Projects />
+        <Saudi />
         <Institutions />
         <Stack />
         <Process />
