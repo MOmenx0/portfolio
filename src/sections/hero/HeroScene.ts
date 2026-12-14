@@ -352,7 +352,7 @@ export class HeroScene {
     // On wide screens, shift the system to the right so it frames the headline.
     // On phones, lift it into the open space above the headline.
     this.offsetX = w >= 1100 ? 2.6 : 0;
-    this.offsetY = w < h ? 2.6 : 0.3;
+    this.offsetY = w < h ? 3.0 : 0.3;
     this.camera.updateProjectionMatrix();
     if (!this.running) this.render(0);
   }

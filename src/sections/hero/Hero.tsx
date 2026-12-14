@@ -12,10 +12,10 @@ import './Hero.css';
  */
 const CHIPS: { t: string; x: string; y: string; mx?: string; my?: string; depth: number; tone: string }[] = [
   { t: 'GET /api/exams → 200', x: '36%', y: '19%', depth: 0.6, tone: 'volt' },
-  { t: '.NET 10 · Web API', x: '58%', y: '13%', mx: '46%', my: '10.5%', depth: 1, tone: 'ion' },
-  { t: 'Angular 20 · Signals', x: '77%', y: '23%', mx: '0%', my: '15.5%', depth: 1.4, tone: 'rose' },
-  { t: 'RabbitMQ ▸ publish', x: '66%', y: '37%', mx: '40%', my: '20.5%', depth: 0.8, tone: 'amber' },
-  { t: 'Keycloak · OAuth2', x: '86%', y: '41%', depth: 1.2, tone: 'ion' },
+  { t: '.NET 10 · Web API', x: '58%', y: '13%', mx: '0%', my: '9%', depth: 1, tone: 'ion' },
+  { t: 'Angular 20 · Signals', x: '92%', y: '25%', mx: '44%', my: '16.5%', depth: 1.4, tone: 'rose' },
+  { t: 'RabbitMQ ▸ publish', x: '55%', y: '31%', depth: 0.8, tone: 'amber' },
+  { t: 'Keycloak · OAuth2', x: '95%', y: '55%', depth: 1.2, tone: 'ion' },
 ];
 
 export function Hero({ ready }: { ready: boolean }) {

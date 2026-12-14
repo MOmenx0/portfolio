@@ -167,6 +167,12 @@
 
 .hero.no-webgl .hero__fallback {
   display: block;
+  animation: grid-pan 18s linear infinite;
+}
+
+/* Without WebGL the grid still drifts, so the hero never looks frozen. */
+@keyframes grid-pan {
+  to { background-position: 0 0, 80px 0, 0 80px; }
 }
 
 .hero__spot {
@@ -357,11 +363,6 @@
 
 .js .hero [data-in] {
   opacity: 0;
-}
-
-/* Hidden until the entrance, so nothing flashes on first paint. */
-.js .hero__title .split-char {
-  transform: translateY(120%);
 }
 
 .hero__chip-pos--wide { display: block; }
