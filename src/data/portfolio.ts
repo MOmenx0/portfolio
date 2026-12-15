@@ -407,7 +407,7 @@ export const content: PortfolioContent = {
     count: '9',
     title: 'Saudi projects',
     lead:
-      'Platforms for the Ministry of Industry, the Ministry of Energy, the Ministry of Tourism and Saudi education and business clients, delivered through Logicteca Solutions. The projects above are highlights, not the full list.',
+      'Platforms for the Ministry of Industry, the Ministry of Energy and the Ministry of Tourism, delivered through Logicteca Solutions, plus freelance work for Saudi education and business clients. The projects above are highlights, not the full list.',
     emblem: '',
   },
 
@@ -460,15 +460,14 @@ export const content: PortfolioContent = {
       title: 'Full Stack Developer · Frontend Team Lead & Project Manager on Saudi projects',
       period: 'Nov 2023 — Present',
       location: 'USA / Canada · Remote',
-      summary: 'Government and education platforms for Saudi Arabia, from .NET 10 APIs to Angular 20 and Next.js front ends.',
+      summary: 'Government platforms for Saudi Arabia, from .NET 10 APIs to Angular 20 and Next.js front ends.',
       highlights: [
         'Saudi Industry Hackathon Platform — Ministry of Industry',
         'Saudi Energy Hackathon Platform — Ministry of Energy',
         'Saudi NCAP Platform (Inkab) — Ministry of Energy / NCAP Authority',
         'Tourism Digital Platform — Ministry of Tourism',
-        'AI Marker — AI-powered exam marking platform',
       ],
-      projectIds: ['industry-hackathon', 'energy-hackathon', 'ncap-inkab', 'tourism', 'ai-marker'],
+      projectIds: ['industry-hackathon', 'energy-hackathon', 'ncap-inkab', 'tourism'],
     },
     {
       company: 'EITESAL NGO',
@@ -498,8 +497,16 @@ export const content: PortfolioContent = {
       company: 'Freelance',
       title: 'Full Stack Developer',
       period: 'Independent',
-      summary: 'E-commerce accessories platform with Angular 17, .NET, Clean Architecture, EF Core and PostgreSQL.',
-      highlights: ['Product catalog, cart, checkout, order management and admin dashboard'],
+      summary: 'Products I built end to end for my own clients, from AI-powered education platforms to a multi-tenant SaaS.',
+      highlights: [
+        'AI Marker — AI exam marking for BMC university',
+        'AI learning platform — TTI (Al Qimma Institute), Saudi Arabia',
+        'WhatsApp messaging platform',
+        'Car workshop app — AI finds a car’s faults and passes them to the technicians',
+        'SAS — multi-tenant speech therapy SaaS on ABP Framework',
+        'E-commerce accessories platform — Angular 17, .NET, EF Core and PostgreSQL',
+      ],
+      projectIds: ['ai-marker', 'sas'],
     },
   ],
 
