@@ -510,7 +510,6 @@ export const content: PortfolioContent = {
         'WhatsApp messaging platform',
         'Car workshop app — AI finds a car’s faults and passes them to the technicians',
         'SAS — multi-tenant speech therapy SaaS on ABP Framework',
-        'E-commerce accessories platform — Angular 17, .NET, EF Core and PostgreSQL',
       ],
       projectIds: ['ai-marker', 'sas'],
     },
