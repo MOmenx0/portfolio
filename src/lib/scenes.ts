@@ -312,7 +312,9 @@ function resetLayers(bound: Bound[]): void {
 /** Starts every scene change. Returns a cleanup. */
 export function initScenes(): () => void {
   const mode = motionMode();
-  const k = mode === 'full' ? 1 : 0.55;
+  // Phones get nearly the full depth; reduced motion keeps a soft, scroll-led
+  // version of the same move (no layers, no spin), so the depth still reads.
+  const k = mode === 'full' ? 1 : mode === 'lite' ? 0.9 : 0.3;
   const persp = mode === 'full' ? 1400 : 1100;
   const triggers: ScrollTrigger[] = [];
   const touched: HTMLElement[] = [];
@@ -338,28 +340,25 @@ export function initScenes(): () => void {
     if (!to || !from || from.tagName !== 'SECTION') return;
     const shade = from.querySelector<HTMLElement>(':scope > .scene-shade');
 
-    if (mode === 'reduced') {
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: to,
-          start: 'top bottom',
-          end: 'top top',
-          onUpdate: (self) => {
-            if (shade) shade.style.opacity = (self.progress * 0.6).toFixed(3);
-          },
-        }),
-      );
-      return;
-    }
-
-    const outLayers = bindLayers(from, scene.out.layers, mode, k);
-    const inLayers = bindLayers(to, scene.in.layers, mode, k);
+    const outLayers = mode === 'reduced' ? [] : bindLayers(from, scene.out.layers, mode, k);
+    const inLayers = mode === 'reduced' ? [] : bindLayers(to, scene.in.layers, mode, k);
     bounds.push(...outLayers, ...inLayers);
     touched.push(from, to);
     from.style.transformOrigin = scene.out.origin ?? '50% 100%';
     to.style.transformOrigin = scene.in.origin ?? '50% 0%';
-    const outWhole = scaled(scene.out.whole, k);
-    const inWhole = scaled(scene.in.whole, k);
+    const calm = (t: T): T => (mode === 'reduced' ? { z: t.z ?? -300, s: t.s ?? 0.94 } : t);
+    // On phones a section is taller than the screen, so most of a move happens
+    // out of sight. Push the planes harder there so the turn reads in the part
+    // that is on screen: the old section folds back and shrinks, the new one
+    // rises out of the depth tilted toward the viewer.
+    const phone = (t: T, dir: 'out' | 'in'): T =>
+      mode !== 'lite'
+        ? t
+        : dir === 'out'
+          ? { ...t, z: Math.min(t.z ?? 0, -380), rx: t.rx ?? 18, s: Math.min(t.s ?? 1, 0.84) }
+          : { ...t, z: Math.min(t.z ?? 0, -420), rx: t.rx ?? -22, s: Math.min(t.s ?? 1, 0.9) };
+    const outWhole = scaled(phone(calm(scene.out.whole), 'out'), k);
+    const inWhole = scaled(phone(calm(scene.in.whole), 'in'), k);
 
     const apply = (p: number) => {
       const po = easeIn(p);
@@ -376,7 +375,7 @@ export function initScenes(): () => void {
       ScrollTrigger.create({
         trigger: to,
         start: 'top bottom',
-        end: mode === 'full' ? 'top top' : 'top 12%',
+        end: 'top top',
         onUpdate: (self) => apply(self.progress),
         onRefresh: (self) => apply(self.progress),
       }),
