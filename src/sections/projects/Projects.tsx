@@ -173,8 +173,7 @@ export function Projects() {
               <span className="serif">in production.</span>
             </h2>
             <p className="work__lead">
-              Highlights, not the full list: {pad(projects.length)} of my strongest platforms across government, AI, FinTech,
-              healthcare and SaaS. Open any project for its architecture, my contribution and the challenges behind it.
+              {pad(projects.length)} highlights, not the full list. Open one for its architecture and my part in it.
             </p>
             <p className="work__hint mono" aria-hidden="true">
               Scroll to travel <span>→</span>

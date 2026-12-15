@@ -25,9 +25,9 @@ export const content: PortfolioContent = {
     availability: 'Open to remote work & relocation — Saudi Arabia, Gulf',
     headline: ['ENGINEERING SYSTEMS.', 'BUILDING WHAT’S NEXT.'],
     supporting:
-      'Full-Stack Software Engineer specializing in scalable enterprise applications, intelligent platforms, and high-performance digital ecosystems.',
+      'Full-stack engineer for government platforms, AI products and enterprise systems.',
     summary:
-      '5 years building end-to-end platforms with C#, .NET 8–10, ASP.NET Core and Angular 16–20 — from database schema to the last pixel of the UI. I have delivered production platforms for Saudi government entities, an AI-powered exam marking platform, FinTech and healthcare systems, and multi-tenant SaaS.',
+      '5 years of C#, .NET and Angular, from database schema to UI. Saudi government platforms, AI exam marking, FinTech, healthcare and SaaS.',
     email: 'ahmedmomeniti@gmail.com',
     linkedin: 'https://www.linkedin.com/in/ahmed-momen-42722025b',
     github: 'https://github.com/MOmenx0',
@@ -366,25 +366,37 @@ export const content: PortfolioContent = {
   ],
 
   collaborations: {
-    intro:
-      'Platforms for Saudi public-sector entities, delivered through my employer, where I lead the frontend team and manage delivery while building across the stack.',
+    intro: 'Saudi public-sector platforms I built and led through Logicteca Solutions.',
     disclaimer:
-      'These platforms were delivered by Logicteca Solutions, where I work. Organization names describe the context of the work. They do not imply a direct contract, partnership or endorsement. No official logos are shown.',
+      'Delivered by Logicteca Solutions, where I work. Names show where the work was used, not a partnership or endorsement.',
     hub: { label: 'Delivered through', name: LOGICTECA },
     items: [
       {
-        name: 'Ministry of Industry',
+        name: 'Ministry of Industry and Mineral Resources',
+        nameAr: 'وزارة الصناعة والثروة المعدنية',
         sector: 'Saudi Arabia · Government',
         relationship: 'Saudi Industry Hackathon Platform, delivered through Logicteca Solutions.',
         projectIds: ['industry-hackathon'],
         logo: '',
+        url: 'https://www.mim.gov.sa/en',
       },
       {
         name: 'Ministry of Energy',
+        nameAr: 'وزارة الطاقة',
         sector: 'Saudi Arabia · Government',
         relationship: 'Saudi Energy Hackathon Platform, delivered through Logicteca Solutions.',
-        projectIds: ['energy-hackathon'],
+        projectIds: ['energy-hackathon', 'ncap-inkab'],
         logo: '',
+        url: '',
+      },
+      {
+        name: 'Ministry of Tourism',
+        nameAr: 'وزارة السياحة',
+        sector: 'Saudi Arabia · Government',
+        relationship: 'Tourism Digital Platform, delivered through Logicteca Solutions.',
+        projectIds: ['tourism'],
+        logo: '',
+        url: '',
       },
       {
         name: 'NCAP Authority',
@@ -392,13 +404,7 @@ export const content: PortfolioContent = {
         relationship: 'Saudi NCAP Platform (Inkab), delivered through Logicteca Solutions.',
         projectIds: ['ncap-inkab'],
         logo: '',
-      },
-      {
-        name: 'Ministry of Tourism',
-        sector: 'Saudi Arabia · Government',
-        relationship: 'Tourism Digital Platform, delivered through Logicteca Solutions.',
-        projectIds: ['tourism'],
-        logo: '',
+        url: '',
       },
     ],
   },
@@ -407,7 +413,7 @@ export const content: PortfolioContent = {
     count: '9',
     title: 'Saudi projects',
     lead:
-      'Platforms for the Ministry of Industry, the Ministry of Energy and the Ministry of Tourism, delivered through Logicteca Solutions, plus freelance work for Saudi education and business clients. The projects above are highlights, not the full list.',
+      'Industry, Energy and Tourism ministry platforms through Logicteca Solutions, plus freelance work for Saudi clients. A selection, not the full list.',
     emblem: '',
   },
 

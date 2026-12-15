@@ -1,11 +1,11 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import { content } from '../../data/portfolio';
 import { useGsap } from '../../lib/useGsap';
 import { gsap, ScrollTrigger, prefersReducedMotion, revealChildren } from '../../lib/motion';
 import './Identity.css';
 
 const STATEMENT =
-  'I don’t just write code. I engineer complete software products — from the domain model and the API contract to the last pixel of an accessible interface — for platforms that real institutions depend on.';
+  'I don’t just write code. I engineer complete products, from the domain model to the last pixel, for platforms institutions depend on.';
 
 /** Only CV-verified figures. */
 const FACTS = [
@@ -96,9 +96,9 @@ export function Identity() {
 
       <p className="identity__statement">
         {STATEMENT.split(' ').map((w, i) => (
-          <span className="w" key={i}>
-            {w}{' '}
-          </span>
+          <Fragment key={i}>
+            <span className="w">{w}</span>{' '}
+          </Fragment>
         ))}
       </p>
 

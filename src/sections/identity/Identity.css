@@ -15,7 +15,7 @@
 }
 
 .identity__statement .w {
-  display: inline;
+  display: inline-block;
 }
 
 .identity__split {
@@ -283,3 +283,6 @@
 .fact dd.is-long {
   font-size: min(clamp(40px, 4.4vw, 72px), 8.6vw);
 }
+
+/* The shine on each fact passes slowly, so it reads as light, not as effect. */
+.fact::before, .fact::after { animation-duration: 8s; }

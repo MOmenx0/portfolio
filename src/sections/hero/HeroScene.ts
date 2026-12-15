@@ -22,10 +22,18 @@ const pointVertex = /* glsl */ `
   attribute float aGlow;
   uniform float uPixelRatio;
   uniform float uTime;
+  uniform float uScatter;
   varying vec3 vColor;
   varying float vGlow;
+  float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 45.164))) * 43758.5453); }
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    // On scroll the system breaks apart: every point flies outward along its
+    // own direction, at its own speed, into a particle field.
+    vec3 dir = normalize(position + vec3(0.001));
+    float h = hash(position);
+    vec3 drift = vec3(hash(position.yzx) - 0.5, hash(position.zxy) - 0.5, h - 0.5);
+    vec3 p = position + (dir * (2.0 + h * 7.0) + drift * 6.0) * uScatter;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float pulse = 1.0 + 0.12 * sin(uTime * 1.6 + position.x * 3.0 + position.y * 2.0);
     gl_PointSize = aSize * pulse * (1.0 + aGlow * 1.4) * uPixelRatio * (9.0 / -mv.z);
@@ -78,7 +86,7 @@ export class HeroScene {
   private packetState: { edge: number; t: number; speed: number }[] = [];
   private core!: THREE.Group;
   private dust!: THREE.Points;
-  private uniforms = { uPixelRatio: { value: 1 }, uTime: { value: 0 } };
+  private uniforms = { uPixelRatio: { value: 1 }, uTime: { value: 0 }, uScatter: { value: 0 } };
 
   private pointer = new THREE.Vector2(0, 0);
   private pointerTarget = new THREE.Vector2(0, 0);
@@ -323,7 +331,8 @@ export class HeroScene {
     }
     attr.needsUpdate = true;
     // Edges brighten a little when the pointer is active.
-    const targetOpacity = this.pointerActive ? 0.26 : 0.2;
+    // and fade out as the system breaks into particles.
+    const targetOpacity = (this.pointerActive ? 0.26 : 0.2) * (1 - Math.min(1, this.uniforms.uScatter.value * 3));
     this.edgeMat.opacity += (targetOpacity - this.edgeMat.opacity) * 0.05;
   }
 
@@ -374,6 +383,10 @@ export class HeroScene {
     this.core.children[1].rotation.z = -t * 0.8;
 
     const sp = this.scrollProgress;
+    // Scatter starts once the hero is a fifth of the way out.
+    const sc = Math.max(0, (sp - 0.2) / 0.8);
+    this.uniforms.uScatter.value = sc * sc;
+    this.core.scale.setScalar(Math.max(0.001, 1 - sc));
     this.camera.position.y = -sp * 1.5;
     this.system.position.set(this.offsetX, this.offsetY + sp * 0.5, sp * 4.5);
     this.system.scale.setScalar(1 + sp * 0.25);

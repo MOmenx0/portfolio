@@ -1,128 +1,110 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { content, visibleProjects } from '../../data/portfolio';
 import { useGsap } from '../../lib/useGsap';
-import { gsap, prefersReducedMotion, revealChildren } from '../../lib/motion';
+import { ScrollTrigger, revealChildren } from '../../lib/motion';
+import type { Collaboration } from '../../data/types';
 import './Institutions.css';
 
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
 /**
- * Public-sector collaborations, shown as an orbit around the work itself.
- * Text only by default: logos appear only when a path is set in the data file.
+ * The public-sector organizations behind the work, one tile each.
+ * A tile shows the official logo when a file is set in the data, otherwise the
+ * official name set in type. It links out only when an official site is set,
+ * and it names the project on this site that the organization relates to.
  */
 export function Institutions() {
   const root = useRef<HTMLElement>(null);
   const { collaborations } = content;
   const items = collaborations.items;
-  const [focus, setFocus] = useState(0);
+  const hasLogos = items.some((it) => it.logo);
 
   useGsap(root, (_ctx, el) => {
     revealChildren(el);
-    if (prefersReducedMotion()) {
-      // Slow drift only, no zooming.
-      gsap.to('.orbit__spin', { rotate: 360, duration: 240, ease: 'none', repeat: -1 });
-      gsap.to('.orbit__node-inner', { rotate: -360, duration: 240, ease: 'none', repeat: -1 });
-      return;
-    }
-    gsap.from('.orbit__ring', {
-      scale: 0.6,
-      opacity: 0,
-      duration: 1.8,
-      ease: 'expo.out',
-      stagger: 0.12,
-      scrollTrigger: { trigger: '.orbit', start: 'top 75%', once: true },
+    // Each tile draws its frame once it is on screen.
+    ScrollTrigger.batch(el.querySelectorAll('.inst__tile'), {
+      start: 'top 85%',
+      once: true,
+      onEnter: (batch) => batch.forEach((t, i) => window.setTimeout(() => t.classList.add('is-in'), i * 120)),
     });
-    gsap.from('.orbit__node', {
-      opacity: 0,
-      scale: 0.4,
-      duration: 1.2,
-      ease: 'back.out(1.6)',
-      stagger: 0.1,
-      delay: 0.4,
-      scrollTrigger: { trigger: '.orbit', start: 'top 75%', once: true },
-    });
-    gsap.to('.orbit__spin', { rotate: 360, duration: 90, ease: 'none', repeat: -1 });
-    gsap.to('.orbit__node-inner', { rotate: -360, duration: 90, ease: 'none', repeat: -1 });
   });
 
-  const projectName = (id: string) => visibleProjects.find((p) => p.id === id)?.name;
-  const active = items[focus];
+  const projectNames = (it: Collaboration) =>
+    it.projectIds.map((id) => visibleProjects.find((p) => p.id === id)?.name).filter(Boolean) as string[];
 
   return (
     <section className="section inst" id="institutions" ref={root} aria-labelledby="inst-title">
-      <div className="inst__grid">
-        <div className="inst__copy">
-          <p className="eyebrow mono" data-reveal>
-            <b>03</b> Government &amp; enterprise
-          </p>
-          <h2 id="inst-title" className="inst__title">
-            Built for
-            <br />
-            <span className="serif">public institutions.</span>
-          </h2>
-          <p className="inst__intro" data-reveal>
-            {collaborations.intro}
-          </p>
+      <header className="inst__head">
+        <p className="eyebrow mono" data-reveal>
+          <b>03</b> Government
+        </p>
+        <h2 id="inst-title" className="inst__title">
+          Built for
+          <br />
+          <span className="serif">public institutions.</span>
+        </h2>
+        <p className="inst__intro" data-reveal>
+          {collaborations.intro}
+        </p>
+      </header>
 
-          <ul className="inst__list" data-reveal>
-            {items.map((it, i) => (
-              <li key={it.name}>
-                <button
-                  className={`inst__item ${i === focus ? 'is-on' : ''}`}
-                  onPointerEnter={() => setFocus(i)}
-                  onFocus={() => setFocus(i)}
-                  onClick={() => setFocus(i)}
-                  aria-pressed={i === focus}
-                >
-                  <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="inst__name">{it.name}</span>
-                  <span className="inst__sector mono">{it.sector}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+      <ul className="inst__wall">
+        {items.map((it, i) => {
+          const names = projectNames(it);
+          const body = (
+            <>
+              {it.photo && <img className="inst__photo" src={asset(it.photo)} alt="" loading="lazy" />}
+              <span className="inst__frame" aria-hidden="true">
+                <i />
+                <i />
+              </span>
+              <span className="inst__index mono">{String(i + 1).padStart(2, '0')}</span>
+              <span className="inst__mark">
+                {it.logo ? (
+                  <img src={asset(it.logo)} alt={`${it.name} logo`} loading="lazy" />
+                ) : (
+                  <span className="inst__wordmark">
+                    {it.nameAr && (
+                      <span className="inst__ar" lang="ar" dir="rtl">
+                        {it.nameAr}
+                      </span>
+                    )}
+                    <span className="inst__en">{it.name}</span>
+                  </span>
+                )}
+              </span>
+              <span className="inst__meta">
+                {it.logo && <span className="inst__name">{it.name}</span>}
+                {names.length > 0 && <span className="inst__proj">{names.join(' · ')}</span>}
+                <span className="inst__sector mono">
+                  {it.sector}
+                  {it.url && <span className="inst__out"> · Official site ↗</span>}
+                </span>
+              </span>
+            </>
+          );
+          return (
+            <li key={it.name}>
+              {it.url ? (
+                <a className="inst__tile is-link" href={it.url} target="_blank" rel="noopener noreferrer" data-cursor="Visit">
+                  {body}
+                </a>
+              ) : (
+                <div className="inst__tile">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
 
-          <div className="inst__detail" aria-live="polite">
-            <p className="mono">Relationship</p>
-            <p>{active.relationship}</p>
-            {active.projectIds.map((id) => projectName(id)).filter(Boolean).length > 0 && (
-              <p className="inst__proj mono">
-                Project: {active.projectIds.map((id) => projectName(id)).filter(Boolean).join(', ')}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="orbit" aria-hidden="true">
-          <div className="orbit__ring orbit__ring--1" />
-          <div className="orbit__ring orbit__ring--2" />
-          <div className="orbit__ring orbit__ring--3" />
-          <div className="orbit__core">
-            <span className="mono">{collaborations.hub.label}</span>
-            <strong>{collaborations.hub.name}</strong>
-          </div>
-          <div className="orbit__spin">
-            {items.map((it, i) => {
-              const angle = (i / items.length) * 360 - 90;
-              return (
-                <div className="orbit__slot" key={it.name} style={{ transform: `rotate(${angle}deg) translateX(var(--r)) rotate(${-angle}deg)` }}>
-                  <div className={`orbit__node ${i === focus ? 'is-on' : ''}`}>
-                    <div className="orbit__node-inner">
-                      {it.logo ? (
-                        <img src={`${import.meta.env.BASE_URL}${it.logo}`} alt="" loading="lazy" />
-                      ) : (
-                        <span>{it.name}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <p className="inst__disclaimer" data-reveal>
-        {collaborations.disclaimer}
-      </p>
+      <footer className="inst__foot" data-reveal>
+        <p className="inst__hub mono">
+          {collaborations.hub.label} <strong>{collaborations.hub.name}</strong>
+        </p>
+        <p className="inst__disclaimer">
+          {collaborations.disclaimer} {hasLogos ? 'Logos are shown with permission.' : ''}
+        </p>
+      </footer>
     </section>
   );
 }

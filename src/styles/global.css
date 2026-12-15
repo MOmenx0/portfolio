@@ -330,24 +330,21 @@ p {
   }
 }
 
-/* Section entrance: a line of light that sweeps across the top edge. */
-main > section:not(.hero) {
+/* ---- 3D scene changes between sections (see lib/scenes.ts) ---- */
+:where(main > section) {
   position: relative;
+  background-color: var(--bg);
 }
 
-.sec-wipe {
+.scene {
+  backface-visibility: hidden;
+}
+
+.scene-shade {
   position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--ion) 35%, rgba(92, 242, 255, 0.35) 75%, transparent);
-  box-shadow: 0 0 18px rgba(92, 242, 255, 0.55);
-  transform-origin: left center;
+  inset: 0;
+  z-index: 60;
+  background: #020203;
+  opacity: 0;
   pointer-events: none;
-}
-
-.sec-title {
-  will-change: transform, clip-path;
 }

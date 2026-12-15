@@ -13,6 +13,7 @@ import { Experience } from './sections/experience/Experience';
 import { Contact } from './sections/contact/Contact';
 import { ScrollTrigger, startSmoothScroll } from './lib/motion';
 import { initSectionMotion } from './lib/sectionMotion';
+import { initScenes } from './lib/scenes';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -33,9 +34,13 @@ export default function App() {
   // Section entrances run once the sections have set up their own triggers.
   useEffect(() => {
     if (!ready) return;
-    const cleanup = initSectionMotion();
+    const cleanMotion = initSectionMotion();
+    const cleanScenes = initScenes();
     ScrollTrigger.refresh();
-    return cleanup;
+    return () => {
+      cleanScenes();
+      cleanMotion();
+    };
   }, [ready]);
 
   return (

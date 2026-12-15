@@ -83,6 +83,12 @@ export interface Collaboration {
    * When empty, the organization name is shown as text.
    */
   logo: string;
+  /** Official Arabic name, shown with the English one when no logo is set. */
+  nameAr?: string;
+  /** Official public website. The tile links out only when this is set. */
+  url?: string;
+  /** Optional photo under /public (the organization's building or a public event), used only when permitted. */
+  photo?: string;
 }
 
 export interface SkillGroup {

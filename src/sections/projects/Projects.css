@@ -1092,3 +1092,6 @@
     animation-duration: 12s;
   }
 }
+
+/* Restrained: the device glow is a hint of the project color, not a halo. */
+.mock__glow { opacity: 0.5; }

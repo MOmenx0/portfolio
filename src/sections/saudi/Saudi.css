@@ -225,3 +225,7 @@
   .sa__track { animation-duration: 80s; }
   .sa__spark { display: none; }
 }
+
+/* Restrained: a soft light behind the emblem, no floating sparks. */
+.sa__glow { opacity: 0.45; }
+.sa__spark { display: none; }
