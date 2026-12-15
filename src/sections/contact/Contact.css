@@ -18,17 +18,28 @@
   z-index: -1;
   transform-origin: bottom;
   transform: rotateX(68deg);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent 5%, #000 60%);
+  -webkit-mask-image: linear-gradient(transparent 5%, #000 60%);
+}
+
+/* The grid moves by transform, so the floor is drawn once and only slid on the GPU. */
+.contact__floor::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -80px;
+  bottom: 0;
   background-image:
     linear-gradient(rgba(92, 242, 255, 0.28) 1px, transparent 1px),
     linear-gradient(90deg, rgba(92, 242, 255, 0.28) 1px, transparent 1px);
   background-size: 80px 80px;
-  mask-image: linear-gradient(transparent 5%, #000 60%);
-  -webkit-mask-image: linear-gradient(transparent 5%, #000 60%);
   animation: floor 6s linear infinite;
 }
 
 @keyframes floor {
-  to { background-position: 0 80px; }
+  to { transform: translateY(80px); }
 }
 
 .contact__horizon {

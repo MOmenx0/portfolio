@@ -105,7 +105,7 @@ export class HeroScene {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    const dpr = Math.min(window.devicePixelRatio, opts.lowPower ? 1.5 : 1.75);
+    const dpr = Math.min(window.devicePixelRatio, opts.lowPower ? 1.3 : 1.75);
     this.renderer.setPixelRatio(dpr);
     this.uniforms.uPixelRatio.value = dpr;
 

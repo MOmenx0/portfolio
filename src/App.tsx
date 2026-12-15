@@ -14,6 +14,7 @@ import { Contact } from './sections/contact/Contact';
 import { ScrollTrigger, startSmoothScroll } from './lib/motion';
 import { initSectionMotion } from './lib/sectionMotion';
 import { initScenes } from './lib/scenes';
+import { pauseOffscreen } from './lib/offscreen';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -36,8 +37,10 @@ export default function App() {
     if (!ready) return;
     const cleanMotion = initSectionMotion();
     const cleanScenes = initScenes();
+    const cleanOffscreen = pauseOffscreen();
     ScrollTrigger.refresh();
     return () => {
+      cleanOffscreen();
       cleanScenes();
       cleanMotion();
     };
